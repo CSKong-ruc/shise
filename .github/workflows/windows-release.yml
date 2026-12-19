@@ -1,0 +1,77 @@
+name: Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New version tag (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Validate tag
+        shell: pwsh
+        run: |
+          if ($env:VERSION -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR.PATCH' }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Fetch and verify the model and CPU runtime
+        shell: pwsh
+        run: |
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try { .\dependencies.ps1; break }
+            catch {
+              if ($attempt -eq 3) { throw }
+              Write-Warning 'Retrying dependency download'
+              Start-Sleep -Seconds 10
+            }
+          }
+
+      - name: Compile and package
+        shell: pwsh
+        run: |
+          .\src\build.cmd
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $files = @('Shise.exe', 'ddcolor.onnx', 'onnxruntime.dll', 'onnxruntime_providers_shared.dll',
+                     'src', 'licenses', 'docs', '使用说明.txt', 'README.md', 'LICENSE', 'test.ps1', 'dependencies.ps1')
+          Compress-Archive -LiteralPath $files -DestinationPath Shise-Windows-x64.zip -CompressionLevel Fastest
+          Expand-Archive Shise-Windows-x64.zip -DestinationPath verify
+          .\verify\dependencies.ps1
+          .\verify\test.ps1
+
+      - name: Publish the tested ZIP with its SHA-256
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = 'Shise-Windows-x64.zip'
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          @"
+          **下载下方的 Shise-Windows-x64.zip，完整解压后双击 Shise.exe。** 自动生成的 Source code 压缩包不含模型和运行库。
+
+          - 使用 CPU 离线为黑白照片上色，支持原片对比、色温与强度调节、批量处理和 PNG / JPEG 导出。
+          - 随包提供 DDColor Tiny、ONNX Runtime、示例、源码和许可说明。需要 Windows 10 或 11 x64、.NET Framework 4.8 和 [Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
+
+          颜色由模型推测，未必与原场景一致。请保留原片。
+
+          Download the Windows x64 ZIP below, extract all files and run Shise.exe. Colorization runs offline. The interface is in Chinese.
+
+          SHA-256 ($zip)
+
+              $hash
+          "@ | Set-Content -Encoding utf8 release-notes.md
+          gh release create $env:VERSION $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "拾色 Shise $env:VERSION · Windows x64 离线版" --notes-file release-notes.md
