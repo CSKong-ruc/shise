@@ -1,0 +1,10 @@
+*.dll
+*.onnx
+*.exe
+*.pdb
+*.zip
+*.whl
+bin/
+obj/
+.vs/
+Thumbs.db

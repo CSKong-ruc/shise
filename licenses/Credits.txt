@@ -1,0 +1,29 @@
+拾色 1.0  /  Third-party components and sample
+
+DDColor
+Xiaoyang Kang, Tao Yang, Wenqi Ouyang, Peiran Ren, Lingzhi Li, Xuansong Xie.
+DDColor: Towards Photo-Realistic Image Colorization via Dual Decoders, ICCV 2023.
+Original project   https://github.com/piddnad/DDColor
+Original weights   https://huggingface.co/piddnad/ddcolor_paper_tiny
+ONNX conversion by ipsilondev
+https://huggingface.co/ipsilondev/ddcolor-onnx/tree/25624f3dcd76ad520b30b4369dbe313c3a8ed97b
+The unmodified ONNX export ddcolor_paper_tiny.onnx is distributed as ddcolor.onnx.
+SHA-256  324c626acebe624c3f10fcdf1ca85f3c1ba9e896f1457b2ad5072237e34b5c87
+License  Apache-2.0, reproduced in DDColor-LICENSE.txt
+
+Microsoft ONNX Runtime 1.22.1, CPU, Windows x64
+Copyright (c) Microsoft Corporation
+https://github.com/microsoft/onnxruntime/tree/v1.22.1
+Native libraries from the official onnxruntime-1.22.1-cp312-cp312-win_amd64.whl distribution
+https://pypi.org/project/onnxruntime/1.22.1/
+Wheel SHA-256  6a64291d57ea966a245f749eb970f4fa05a64d26672e05a83fdb5db6b7d62f87
+See ONNXRuntime-LICENSE.txt and ONNXRuntime-ThirdPartyNotices.txt.
+
+Sample photograph
+Ansel Adams, “The Tetons - Snake River,” Grand Teton National Park, Wyoming, 1942.
+National Archives Identifier 519904, local identifier 79-AAG-1. Records of the National Park Service.
+https://www.archives.gov/research/still-pictures/highlights/the-tetons-snake-river
+https://www.archives.gov/files/research/still-pictures/079-aag-01-14-1374m.jpg
+Sample.jpg contains the original black-and-white archival JPEG.
+Sample.dat contains the predicted CIELAB a and b planes, each 512x512 signed little-endian Int16 at 128 units per Lab unit.
+The colorized preview is an AI interpretation created for this program.
